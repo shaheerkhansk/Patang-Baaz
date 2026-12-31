@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html>
 <head>
@@ -255,9 +254,7 @@ target.x=clamp(me.x+kx*90,20,W-20);
 target.y=clamp(me.y+ky*90,60,H*.75);
 }
 
-/* FIX 1: PLAYER MOVEMENT ALWAYS ACTIVE.
-   Pecha ke waqt bhi player control kaam karega. */
-
+/* PLAYER MOVEMENT ALWAYS ACTIVE */
 {
 let ax=wind,ay=22;
 
@@ -282,9 +279,7 @@ spawnFoe();
 foeT=2;
 }
 
-/* FIX 2: ENEMY MOVEMENT ALWAYS ACTIVE.
-   Pecha mein enemy freeze nahi hoga. */
-
+/* ENEMY MOVEMENT ALWAYS ACTIVE */
 for(const f of foes){
 f.wait-=dt;
 
@@ -299,45 +294,9 @@ f.x+=(f.tx-f.x)*dt*.8+wind*dt*.2;
 f.y+=(f.ty-f.y)*dt*.8+Math.sin(t*3+f.ax)*14*dt;
 }
 
-/* FIX 3: KITE COLLISION SEPARATION.
-   Dono patangein ek doosre ke andar nahi ghusengi.
-   Halki push se distance maintain rahega. */
-
-for(const f of foes){
-let dx=f.x-me.x;
-let dy=f.y-me.y;
-let dist=Math.hypot(dx,dy);
-const minDist=48;
-
-if(dist<minDist){
-if(dist<0.01){
-dx=1;
-dy=0;
-dist=1;
-}
-
-const overlap=minDist-dist;
-const nx=dx/dist;
-const ny=dy/dist;
-
-me.x-=nx*overlap*.5;
-me.y-=ny*overlap*.5;
-
-f.x+=nx*overlap*.5;
-f.y+=ny*overlap*.5;
-
-me.x=clamp(me.x,20,W-20);
-me.y=clamp(me.y,60,H*.75);
-
-f.x=clamp(f.x,-25,W+25);
-f.y=clamp(f.y,40,H*.65);
-}
-}
-
 const mine=curve(myAnchor(),me,pull?12:50);
 
 /* DOR CROSSING / PECHA DETECTION */
-
 if(!pecha&&safe<=0){
 for(const f of foes){
 const p=cross(mine,curve({x:f.ax,y:f.ay},f,30));
@@ -349,7 +308,8 @@ p,
 m:.5,
 pull:Math.random()<.5,
 sw:1.4,
-grace:.5
+grace:.5,
+escapeTime:0
 };
 
 say('PECHA! '+f.name,1);
@@ -359,29 +319,67 @@ break;
 }
 }
 
-/* PECHA SYSTEM */
-
+/* PECHA SYSTEM + FREE PECHA ESCAPE */
 if(pecha){
 const q=pecha;
 const hard=Math.min(score*.03,.5);
 
+// Current string contact check
+const enemyLine=curve({x:q.f.ax,y:q.f.ay},q.f,30);
+const contact=cross(mine,enemyLine);
+
 q.sw-=dt;
 q.grace-=dt;
 
+// Enemy pull/slack timing
 if(q.sw<=0){
 q.pull=!q.pull;
-q.sw=rnd(1,1.7)-hard;
+q.sw=rnd(1.4,2.1)-hard;
 q.grace=.35;
 beep(q.pull?330:220,.08,'triangle',.08);
 }
 
-/* Player aur enemy ki movement ab band nahi hoti. */
+// If strings are still touching, update contact point
+if(contact){
+q.p=contact;
+q.escapeTime=0;
+}
 
-if(q.grace<=0){
+// If strings separate, player can escape by steering away
+else{
+const dx=me.x-q.f.x;
+const dy=me.y-q.f.y;
+
+const tx=target.x-me.x;
+const ty=target.y-me.y;
+
+const moving=Math.hypot(me.vx,me.vy)>25;
+const steeringAway=(tx*dx+ty*dy)>0;
+const controlling=pull||kx||ky;
+
+if(moving&&steeringAway&&controlling){
+q.escapeTime+=dt;
+}else{
+q.escapeTime=0;
+}
+
+// Escape after maintaining separation
+if(q.escapeTime>=.55){
+pecha=null;
+safe=1.5;
+say('PECHA CHHURA LIYA!',1.8);
+burst(me.x,me.y);
+beep(784,.25,'sine',.1,1175);
+}
+}
+
+// Tug of war only works while strings are touching
+if(pecha===q&&contact&&q.grace<=0){
 q.m+=(pull!==q.pull?.34:-(.2+hard*.2))*dt;
 }
 
-if(Math.random()<dt*25){
+// Contact sparks
+if(pecha===q&&contact&&Math.random()<dt*25){
 bits.push({
 x:q.p.x,
 y:q.p.y,
@@ -392,7 +390,8 @@ c:'#fff6dc'
 });
 }
 
-if(q.m>=1){
+// Player wins
+if(pecha===q&&q.m>=1){
 streak++;
 const pts=10+(streak-1)*5;
 score+=pts;
@@ -416,8 +415,10 @@ foes.splice(foes.indexOf(q.f),1);
 pecha=null;
 safe=1.2;
 foeT=1.5;
+}
 
-}else if(q.m<=0){
+// Player loses
+else if(pecha===q&&q.m<=0){
 const f=q.f;
 cutMe('Aap ki patang kat gayi!');
 
@@ -427,7 +428,6 @@ f.ty=H*.2;
 }
 
 /* KATI PATANG */
-
 for(const l of loose){
 l.p+=dt;
 l.x+=(wind*1.4+Math.sin(l.p*4)*50)*dt;
@@ -444,7 +444,6 @@ beep(880,.15,'sine',.1,1320);
 loose=loose.filter(l=>!l.got&&l.y<H-40);
 
 /* BIRDS */
-
 birdT-=dt;
 
 if(birdT<=0){
@@ -468,7 +467,6 @@ cutMe('Cheel takra gayi!');
 birds=birds.filter(b=>b.x>-50&&b.x<W+50);
 
 /* PARTICLES */
-
 for(const b of bits){
 b.x+=b.vx*dt;
 b.y+=b.vy*dt;
