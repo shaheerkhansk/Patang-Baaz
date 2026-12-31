@@ -7,9 +7,9 @@ export class DuelRoom extends Room {
     this.players = new Map();
     this.started = false;
 
+    // Player ready
     this.onMessage("player:ready", (client, data = {}) => {
       const player = this.players.get(client.sessionId);
-
       if (!player) return;
 
       player.ready = true;
@@ -25,12 +25,14 @@ export class DuelRoom extends Room {
         [...this.players.values()].every(p => p.ready)
       ) {
         this.started = true;
+
         this.broadcast("match:start", {
           started: true
         });
       }
     });
 
+    // Live kite movement and controls
     this.onMessage("player:input", (client, input = {}) => {
       if (!this.started) return;
       if (!this.players.has(client.sessionId)) return;
@@ -39,9 +41,11 @@ export class DuelRoom extends Room {
         x: Number.isFinite(input.x)
           ? Math.max(0, Math.min(1, input.x))
           : 0.5,
+
         y: Number.isFinite(input.y)
           ? Math.max(0, Math.min(1, input.y))
           : 0.5,
+
         pull: input.pull === true
       };
 
@@ -53,6 +57,24 @@ export class DuelRoom extends Room {
         },
         { except: client }
       );
+    });
+
+    // Player requests rematch
+    this.onMessage("match:rematch", client => {
+      const player = this.players.get(client.sessionId);
+      if (!player) return;
+
+      player.ready = true;
+
+      if (
+        this.clients.length === 2 &&
+        [...this.players.values()].every(p => p.ready)
+      ) {
+        this.started = true;
+        this.broadcast("match:start", {
+          started: true
+        });
+      }
     });
   }
 
