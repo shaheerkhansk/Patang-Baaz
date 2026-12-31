@@ -327,6 +327,7 @@ const hard=Math.min(score*.03,.5);
 // Current string contact check
 const enemyLine=curve({x:q.f.ax,y:q.f.ay},q.f,30);
 const contact=cross(mine,enemyLine);
+q.inContact=!!contact;
 
 q.sw-=dt;
 q.grace-=dt;
@@ -662,9 +663,11 @@ kite(W-22-i*28,26,me.c,0,.4);
 
 if(pecha){
 const q=pecha;
+const y=72;
+
+if(q.inContact){
 const w=Math.min(280,W-40);
 const x=(W-w)/2;
-const y=72;
 
 g.fillStyle='#24123a';
 g.fillRect(x-3,y-3,w+6,22);
@@ -678,8 +681,11 @@ g.fillRect(x,y,w*clamp(q.m,0,1),16);
 text(q.pull?'Woh KHEENCH raha hai':'Woh DHEEL de raha hai',W/2,y+40,17,'#fff6dc');
 
 const good=pull!==q.pull;
-
 text(q.pull?'CHHOR DO!':'DABAO!',W/2,y+74,32,good?'#4dffb0':'#ffc21c');
+}else{
+text('DOR TODO!',W/2,y+35,28,'#ffc21c');
+text('STEER AWAY!',W/2,y+68,22,'#4dffb0');
+}
 }
 
 if(msgT>0){
