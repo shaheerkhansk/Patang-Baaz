@@ -1,13 +1,17 @@
 import { AdMob } from '@capacitor-community/admob';
 import cfg from './admob.json';
 
+// Only the Play Store build shows real ads. Clicking your own real ads can get an account banned.
+const testing = !__LIVE_ADS__;
+const adId = testing ? 'ca-app-pub-3940256099942544/1033173712' : cfg.interstitialId;
+
 let ready = false, allowed = false, last = 0;
 
 async function load() {
   ready = false;
   if (!allowed) return;
   try {
-    await AdMob.prepareInterstitial({ adId: cfg.interstitialId, isTesting: cfg.testing });
+    await AdMob.prepareInterstitial({ adId, isTesting: testing });
     ready = true;
   } catch (e) { console.log('Ad not loaded', e.message); }
 }

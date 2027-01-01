@@ -16,5 +16,6 @@ swap('</body>', '<script src="ads.bundle.js"></script>\n</body>');
 
 fs.mkdirSync('www', { recursive: true });
 fs.writeFileSync('www/index.html', s);
-esbuild.buildSync({ entryPoints: ['ads.js'], bundle: true, outfile: 'www/ads.bundle.js' });
+esbuild.buildSync({ entryPoints: ['ads.js'], bundle: true, outfile: 'www/ads.bundle.js',
+  define: { __LIVE_ADS__: String(process.env.LIVE_ADS === '1') } });
 console.log('Web files ready');

@@ -40,7 +40,10 @@ jobs:
           path: app/android/app/build/outputs/apk/debug/app-debug.apk
       - name: Build Play Store bundle
         if: env.KEYSTORE_B64 != ''
-        run: cd android && ./gradlew bundleRelease
+        run: |
+          LIVE_ADS=1 npm run web
+          npx cap sync android
+          cd android && ./gradlew bundleRelease
       - uses: actions/upload-artifact@v4
         if: env.KEYSTORE_B64 != ''
         with:

@@ -10,6 +10,7 @@ const FILES = {
   '/sw.js': ['sw.js', 'text/javascript'],
   '/icon-192.png': ['icon-192.png', 'image/png'],
   '/icon-512.png': ['icon-512.png', 'image/png'],
+  '/app-ads.txt': ['app-ads.txt', 'text/plain'],
   '/privacy': ['privacy.html', 'text/html; charset=utf-8'],
   '/.well-known/assetlinks.json': ['assetlinks.json', 'application/json']
 };
