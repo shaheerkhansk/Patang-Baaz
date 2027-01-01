@@ -3,12 +3,22 @@ const fs = require('fs');
 const path = require('path');
 const { WebSocketServer } = require('ws');
 
-const PAGE = path.join(__dirname, 'index.html');
+const FILES = {
+  '/': ['index.html', 'text/html; charset=utf-8'],
+  '/index.html': ['index.html', 'text/html; charset=utf-8'],
+  '/manifest.json': ['manifest.json', 'application/manifest+json'],
+  '/sw.js': ['sw.js', 'text/javascript'],
+  '/icon-192.png': ['icon-192.png', 'image/png'],
+  '/icon-512.png': ['icon-512.png', 'image/png'],
+  '/privacy': ['privacy.html', 'text/html; charset=utf-8'],
+  '/.well-known/assetlinks.json': ['assetlinks.json', 'application/json']
+};
 const server = http.createServer((req, res) => {
   const url = req.url.split('?')[0];
-  if (url !== '/' && url !== '/index.html') { res.writeHead(404); return res.end('Not found'); }
-  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-  fs.createReadStream(PAGE).pipe(res);
+  const file = Object.hasOwn(FILES, url) && path.join(__dirname, FILES[url][0]);
+  if (!file || !fs.existsSync(file)) { res.writeHead(404); return res.end('Not found'); }
+  res.writeHead(200, { 'content-type': FILES[url][1] });
+  fs.createReadStream(file).pipe(res);
 });
 
 const wss = new WebSocketServer({ server, maxPayload: 512 });

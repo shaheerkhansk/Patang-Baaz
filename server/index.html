@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Patang Baaz</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#24123a">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
 <style>
 :root{--ink:#24123a;--paper:#fff6dc;--pink:#e8336d;--yellow:#ffc21c;--green:#13a37b;color-scheme:light}
@@ -962,6 +966,7 @@ keys={};
 });
 
 requestAnimationFrame(frame);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 </script>
 </body>
 </html>
