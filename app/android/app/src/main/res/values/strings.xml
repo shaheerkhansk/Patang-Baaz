@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Patang Baaz</string>
+    <string name="title_activity_main">Patang Baaz</string>
+    <string name="package_name">com.shaheer.patangbaaz</string>
+    <string name="custom_url_scheme">com.shaheer.patangbaaz</string>
+</resources>
